@@ -1,0 +1,6 @@
+{
+  "name": "update-reservation-service",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node.js gRPC service for updating reservations"
+}

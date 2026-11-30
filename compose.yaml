@@ -1,0 +1,136 @@
+services:
+  frontend:
+    image: nginx:alpine
+    ports:
+      - "8081:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - api-gateway
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    environment:
+      PORT: "8080"
+      CREATE_SERVICE_ADDRESS: create-reservation:50051
+      READ_SERVICE_ADDRESS: read-reservation:50051
+      UPDATE_SERVICE_ADDRESS: update-reservation:50051
+      DELETE_SERVICE_ADDRESS: delete-reservation:50051
+    ports:
+      - "8080:8080"
+    depends_on:
+      - create-reservation
+      - read-reservation
+      - update-reservation
+      - delete-reservation
+
+  create-reservation:
+    build:
+      context: ./services/create-reservation
+    environment:
+      DATABASE_URL: postgres://create_user:create_dev_password@create-db:5432/create_reservations
+      GRPC_PORT: "50051"
+    expose:
+      - "50051"
+    depends_on:
+      create-db:
+        condition: service_healthy
+
+  create-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: create_reservations
+      POSTGRES_USER: create_user
+      POSTGRES_PASSWORD: create_dev_password
+    volumes:
+      - create-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U create_user -d create_reservations"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  read-reservation:
+    build:
+      context: ./services/read-reservation
+    environment:
+      DATABASE_URL: postgres://read_user:read_dev_password@read-db:5432/read_reservations
+      GRPC_PORT: "50051"
+    expose:
+      - "50051"
+    depends_on:
+      read-db:
+        condition: service_healthy
+
+  read-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: read_reservations
+      POSTGRES_USER: read_user
+      POSTGRES_PASSWORD: read_dev_password
+    volumes:
+      - read-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U read_user -d read_reservations"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  update-reservation:
+    build:
+      context: ./services/update-reservation
+    environment:
+      DATABASE_URL: postgres://update_user:update_dev_password@update-db:5432/update_reservations
+      GRPC_PORT: "50051"
+    expose:
+      - "50051"
+    depends_on:
+      update-db:
+        condition: service_healthy
+
+  update-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: update_reservations
+      POSTGRES_USER: update_user
+      POSTGRES_PASSWORD: update_dev_password
+    volumes:
+      - update-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U update_user -d update_reservations"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  delete-reservation:
+    build:
+      context: ./services/delete-reservation
+    environment:
+      DATABASE_URL: postgres://delete_user:delete_dev_password@delete-db:5432/delete_reservations
+      GRPC_PORT: "50051"
+    expose:
+      - "50051"
+    depends_on:
+      delete-db:
+        condition: service_healthy
+
+  delete-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: delete_reservations
+      POSTGRES_USER: delete_user
+      POSTGRES_PASSWORD: delete_dev_password
+    volumes:
+      - delete-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U delete_user -d delete_reservations"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  create-db-data:
+  read-db-data:
+  update-db-data:
+  delete-db-data:
