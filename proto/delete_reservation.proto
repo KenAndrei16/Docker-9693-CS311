@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package reservation;
+
+service DeleteReservationService {
+  rpc DeleteReservation(DeleteReservationRequest) returns (DeleteReservationResponse);
+}
+
+message DeleteReservationRequest {
+  string reservation_id = 1;
+}
+
+message DeleteReservationResponse {
+  bool deleted = 1;
+}
