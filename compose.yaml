@@ -105,7 +105,8 @@ services:
 
   delete-reservation:
     build:
-      context: ./services/delete-reservation
+      context: .
+      dockerfile: services/delete-reservation/Dockerfile
     environment:
       DATABASE_URL: postgres://delete_user:delete_dev_password@delete-db:5432/delete_reservations
       GRPC_PORT: "50051"

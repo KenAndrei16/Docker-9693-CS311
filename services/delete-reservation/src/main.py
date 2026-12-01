@@ -8,6 +8,8 @@ import psycopg
 def delete_reservation(reservation_id: str, database_url: str) -> bool:
     if not reservation_id.strip():
         raise ValueError("Reservation ID must not be blank.")
+    if "\0" in reservation_id:
+        raise ValueError("Reservation ID must not contain a null character.")
 
     with psycopg.connect(database_url) as connection:
         deleted_row = connection.execute(
