@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS reservations (
+    id TEXT PRIMARY KEY
+);
