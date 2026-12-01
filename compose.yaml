@@ -10,7 +10,8 @@ services:
 
   api-gateway:
     build:
-      context: ./api-gateway
+      context: .
+      dockerfile: api-gateway/Dockerfile
     environment:
       PORT: "8080"
       CREATE_SERVICE_ADDRESS: create-reservation:50051

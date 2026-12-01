@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package reservation;
+
+// Shared reservation shape. Add fields with new numbers; never renumber existing ones.
+message Reservation {
+  string id = 1;
+  string name = 2;
+  string date = 3;
+}
+
+service CreateReservationService {
+  rpc CreateReservation(CreateReservationRequest) returns (Reservation);
+}
+
+message CreateReservationRequest {
+  string name = 1;
+  string date = 2;
+}
+
+service ReadReservationService {
+  rpc ReadReservation(ReadReservationRequest) returns (Reservation);
+}
+
+message ReadReservationRequest {
+  string reservation_id = 1;
+}
+
+service UpdateReservationService {
+  rpc UpdateReservation(Reservation) returns (Reservation);
+}
