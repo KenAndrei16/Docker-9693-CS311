@@ -34,6 +34,19 @@ This repository is the starter layout for a containerized reservation system. Ea
 
 `compose.yaml` defines the frontend, API Gateway, four reservation services, and four separate PostgreSQL instances with separate persistent volumes. The databases are available only on the Compose network; the frontend is published on port `8081` and the Gateway on port `8080`. The service containers expose gRPC port `50051` internally.
 
+## REST API
+
+The Gateway (`http://localhost:8080`) turns REST calls into gRPC calls defined in `proto/`. Bodies are JSON; errors come back as `{"error": "..."}`.
+
+| Method | Path | Body | Success |
+| --- | --- | --- | --- |
+| `POST` | `/reservations` | `{"name", "date"}` | `201` with the reservation |
+| `GET` | `/reservations/{id}` | | `200` with the reservation |
+| `PUT` | `/reservations/{id}` | `{"name", "date"}` | `200` with the reservation |
+| `DELETE` | `/reservations/{id}` | | `204` |
+
+gRPC `INVALID_ARGUMENT` becomes `400`, `NOT_FOUND` `404`, and an unreachable service `503`/`504`. Run the Gateway tests with `npm test` in `api-gateway/`.
+
 The application source files are starter placeholders. The Compose topology and container build contexts are in place, but the application endpoints and gRPC handlers still need to be implemented before the complete system is operational.
 
 Once the services are implemented, start the stack from the repository root with:
